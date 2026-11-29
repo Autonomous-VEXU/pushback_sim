@@ -1,10 +1,15 @@
 import os
+import platform
 
 from ament_index_python import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, SetEnvironmentVariable
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
+
+IS_MAC = platform.system() == 'Darwin'
+SERVER_BACKEND = ' --render-engine-server-api-backend metal' if IS_MAC else ''
+GUI_BACKEND = ' --render-engine-gui-api-backend metal' if IS_MAC else ''
 
 def generate_launch_description():
     # base file path for the package
@@ -45,7 +50,7 @@ def generate_launch_description():
     gzserver_cmd = IncludeLaunchDescription(
         ros_gz_sim_src,
         launch_arguments=[
-            ('gz_args', [LaunchConfiguration('world'), '.sdf -v 4 -r -s']),
+            ('gz_args', [LaunchConfiguration('world'), '.sdf -v 4 -r -s' + SERVER_BACKEND]),
             ('on_exit_shutdown', 'true')
         ]
     )
@@ -53,7 +58,7 @@ def generate_launch_description():
     gzclient_cmd = IncludeLaunchDescription(
         ros_gz_sim_src,
         launch_arguments=[
-            ('gz_args', ['-v 4 -g']),
+            ('gz_args', ['-v 4 -g' + GUI_BACKEND]),
             ('on_exit_shutdown', 'true')
         ]
     )

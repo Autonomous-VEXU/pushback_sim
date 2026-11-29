@@ -1,5 +1,12 @@
+import platform
+import sys
+
 from launch import LaunchDescription
 from launch_ros.actions import Node
+
+# macOS SIP strips DYLD_LIBRARY_PATH through /usr/bin/env, so run the Python
+# nodes with the pixi interpreter directly instead of via their shebang.
+PY_PREFIX = sys.executable if platform.system() == 'Darwin' else None
 
 def generate_launch_description():
 
@@ -29,7 +36,8 @@ def generate_launch_description():
     # pose bridge
     object_poses = Node(
         package='pushback_sim',
-        executable='pose_bridge.py'
+        executable='pose_bridge.py',
+        prefix=PY_PREFIX,
         # output='screen'
     )
 
@@ -37,6 +45,7 @@ def generate_launch_description():
     locator = Node(
         package='pushback_sim',
         executable='field_location.py',
+        prefix=PY_PREFIX,
         #output='screen'
     )
 
@@ -44,6 +53,7 @@ def generate_launch_description():
     world_services = Node(
         package='pushback_sim',
         executable='world_services.py',
+        prefix=PY_PREFIX,
         #output='screen'
     )
 
@@ -51,6 +61,7 @@ def generate_launch_description():
     scoring = Node(
         package='pushback_sim',
         executable='scoring.py',
+        prefix=PY_PREFIX,
         output='screen'
     )
 
